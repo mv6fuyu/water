@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>おみず しょうぼうたい！</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 70%, #81C784 70%, #4CAF50 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    color: #333;
+  }
+  .header {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    z-index: 10;
+  }
+  .title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #D32F2F;
+  }
+  .stats {
+    display: flex;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .stat-badge {
+    background: #FFF3E0;
+    border: 2px solid #FF9800;
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+  .timer-bar {
+    width: 100%;
+    background: rgba(255,255,255,0.85);
+    text-align: center;
+    padding: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #1565C0;
+  }
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .status-msg {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(255,255,255,0.92);
+    padding: 10px 22px;
+    border-radius: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    margin-bottom: 16px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .status-msg.alert {
+    background: #FFEBEE;
+    color: #C62828;
+    border: 3px solid #EF5350;
+    animation: pulse 0.8s infinite;
+  }
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding-bottom: 16px;
+  }
+  .target-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .target-emoji {
+    font-size: 110px;
+    line-height: 1;
+  }
+  .target-name {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    background: rgba(255,255,255,0.85);
+    padding: 2px 10px;
+    border-radius: 12px;
+  }
+  .fire-overlay {
+    position: absolute;
+    top: -25px;
+    font-size: 80px;
+    display: none;
+    animation: flicker 0.35s infinite alternate;
+  }
+  .water-stream {
+    position: absolute;
+    top: 40%;
+    left: 22%;
+    right: 25%;
+    font-size: 46px;
+    text-align: center;
+    display: none;
+    letter-spacing: 6px;
+    animation: splash 0.3s infinite alternate;
+  }
+  .trucks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .main-truck {
+    font-size: 96px;
+    line-height: 1;
+  }
+  .allies {
+    display: flex;
+    gap: 6px;
+    font-size: 36px;
+    margin-top: 4px;
+    min-height: 40px;
+  }
+  .controls {
+    width: 100%;
+    max-width: 700px;
+    padding: 12px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 10;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  button {
+    border: none;
+    border-radius: 24px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+  }
+  button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+  }
+  .btn-water {
+    flex: 2;
+    background: #2196F3;
+    color: #fff;
+    font-size: 26px;
+    padding: 20px 16px;
+  }
+  .btn-water:disabled {
+    background: #90CAF9;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+  }
+  .btn-poop {
+    flex: 1;
+    background: #8D6E63;
+    color: #fff;
+    font-size: 18px;
+    padding: 16px 10px;
+  }
+  .btn-sub {
+    background: #FFFFFF;
+    color: #555;
+    font-size: 14px;
+    padding: 8px 14px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+  }
+  .start-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(25, 118, 210, 0.94);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+    text-align: center;
+  }
+  .start-btn {
+    margin-top: 24px;
+    background: #FFCA28;
+    color: #333;
+    font-size: 30px;
+    padding: 20px 44px;
+    border-radius: 40px;
+    box-shadow: 0 8px 0 #F57F17;
+  }
+  .zukan-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    padding: 16px;
+  }
+  .zukan-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .stamp-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .stamp-item {
+    width: 72px;
+    padding: 8px 4px;
+    border-radius: 14px;
+    background: #F5F5F5;
+    font-size: 12px;
+  }
+  .stamp-item.unlocked {
+    background: #FFF8E1;
+    border: 2px solid #FFB300;
+  }
+  .stamp-icon {
+    font-size: 32px;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes flicker {
+    0% { transform: scale(0.95) rotate(-5deg); }
+    100% { transform: scale(1.1) rotate(5deg); }
+  }
+  @keyframes splash {
+    0% { transform: translateX(-4px); }
+    100% { transform: translateX(6px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="start-overlay" id="startOverlay">
+  <div style="font-size: 80px;">🚒💧</div>
+  <h1 style="font-size: 34px; margin: 10px 0;">おみず しょうぼうたい！</h1>
+  <p style="font-size: 18px; line-height: 1.6;">
+    じかんに なったら ピーポー！<br>
+    おみずを のんで ひを けそう！
+  </p>
+  <button class="start-btn" id="startBtn">スタート！</button>
+</div>
+
+<div class="header">
+  <div class="title">🚒 おみず しょうぼうたい</div>
+  <div class="stats">
+    <div class="stat-badge">きょう: <span id="todayCount">0</span></div>
+    <div class="stat-badge">ごうけい: <span id="totalCount">0</span></div>
+    <div class="stat-badge">💩: <span id="poopCount">0</span></div>
+  </div>
+</div>
+
+<div class="timer-bar" id="timerBar">つぎの しゅつどう まで: 30:00</div>
+
+<div class="stage">
+  <div class="status-msg" id="statusMsg">たいき ちゅう… おみずの じかんを まってるよ！</div>
+  <div class="scene">
+    <div class="trucks">
+      <div class="main-truck">🚒</div>
+      <div class="allies" id="alliesRow"></div>
+    </div>
+    <div class="water-stream" id="waterStream">💧💦💧💦</div>
+    <div class="target-box">
+      <div class="fire-overlay" id="fireOverlay">🔥</div>
+      <div class="target-emoji" id="targetEmoji">🏠</div>
+      <div class="target-name" id="targetName">おうち</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="btn-row">
+    <button class="btn-water" id="waterBtn">💧 おみず のんだ！</button>
+    <button class="btn-poop" id="poopBtn">💩 いいウンチ<br>でた！</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn-sub" id="testFireBtn">🚨 いま ひを つける</button>
+    <button class="btn-sub" id="zukanBtn">📖 なかま ずかん</button>
+    <button class="btn-sub" id="intervalBtn">⏱ 30ぷん</button>
+  </div>
+</div>
+
+<div class="zukan-modal" id="zukanModal">
+  <div class="zukan-box">
+    <h2 style="margin-top:0; color:#D32F2F;">📖 しょうぼうたい ずかん</h2>
+    <p style="font-size:14px; color:#666;">おみずを のんで たくさんの なかまを あつめよう！</p>
+    <div class="stamp-grid" id="stampGrid"></div>
+    <button class="btn-sub" id="closeZukanBtn" style="font-size:18px; padding:10px 28px; background:#FFCA28; color:#333;">とじる</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var PLACES = [
+    { emoji: "🏠", name: "おうち" },
+    { emoji: "🏫", name: "がっこう" },
+    { emoji: "🏥", name: "びょういん" },
+    { emoji: "🏪", name: "コンビニ" },
+    { emoji: "🌳", name: "もり" },
+    { emoji: "🏰", name: "おしろ" },
+    { emoji: "🎡", name: "ゆうえんち" },
+    { emoji: "🐘", name: "ぞうさんの おうち" }
+  ];
+
+  var ALLIES = [
+    { need: 3, icon: "🚑", name: "きゅうきゅうしゃ" },
+    { need: 6, icon: "🚓", name: "パトカー" },
+    { need: 10, icon: "🚁", name: "レスキューヘリ" },
+    { need: 15, icon: "🚤", name: "しょうぼうてい" },
+    { need: 20, icon: "🚀", name: "うちゅう レスキュー" },
+    { need: 30, icon: "👑", name: "スーパー たいちょう" }
+  ];
+
+  var INTERVAL_OPTIONS = [15, 30, 45, 60];
+  var state = {
+    todayDate: getTodayKey(),
+    todayCount: 0,
+    totalCount: 0,
+    poopCount: 0,
+    intervalMin: 30
+  };
+
+  var isFire = false;
+  var remainingSec = state.intervalMin * 60;
+  var audioCtx = null;
+  var sirenTimer = null;
+
+  function getTodayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  function loadState() {
+    try {
+      var saved = localStorage.getItem("fire_truck_water_v2");
+      if (saved) {
+        var obj = JSON.parse(saved);
+        state.totalCount = obj.totalCount || 0;
+        state.poopCount = obj.poopCount || 0;
+        state.intervalMin = obj.intervalMin || 30;
+        if (obj.todayDate === getTodayKey()) {
+          state.todayCount = obj.todayCount || 0;
+        } else {
+          state.todayDate = getTodayKey();
+          state.todayCount = 0;
+        }
+      }
+    } catch (e) {}
+    remainingSec = state.intervalMin * 60;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("fire_truck_water_v2", JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function initAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) {
+        audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  function playTone(freq, duration, type, delay) {
+    if (!audioCtx) return;
+    try {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      var t = audioCtx.currentTime + (delay || 0);
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    } catch (e) {}
+  }
+
+  function startSiren() {
+    stopSiren();
+    playTone(880, 0.35, "square", 0);
+    playTone(660, 0.35, "square", 0.35);
+    sirenTimer = setInterval(function() {
+      playTone(880, 0.35, "square", 0);
+      playTone(660, 0.35, "square", 0.35);
+    }, 1200);
+  }
+
+  function stopSiren() {
+    if (sirenTimer) {
+      clearInterval(sirenTimer);
+      sirenTimer = null;
+    }
+  }
+
+  function playWaterSound() {
+    playTone(523, 0.12, "sine", 0);
+    playTone(659, 0.12, "sine", 0.12);
+    playTone(784, 0.15, "sine", 0.24);
+    playTone(1046, 0.3, "triangle", 0.38);
+  }
+
+  function playFanfare() {
+    playTone(523, 0.15, "triangle", 0);
+    playTone(659, 0.15, "triangle", 0.15);
+    playTone(784, 0.15, "triangle", 0.30);
+    playTone(1046, 0.45, "triangle", 0.45);
+  }
+
+  function pickRandomPlace() {
+    var idx = Math.floor(Math.random() * PLACES.length);
+    var p = PLACES[idx];
+    document.getElementById("targetEmoji").innerText = p.emoji;
+    document.getElementById("targetName").innerText = p.name;
+  }
+
+  function renderUI() {
+    document.getElementById("todayCount").innerText = state.todayCount;
+    document.getElementById("totalCount").innerText = state.totalCount;
+    document.getElementById("poopCount").innerText = state.poopCount;
+    document.getElementById("intervalBtn").innerText = "⏱ " + state.intervalMin + "ぷん";
+
+    var alliesHtml = "";
+    for (var i = 0; i < ALLIES.length; i++) {
+      if (state.totalCount >= ALLIES[i].need) {
+        alliesHtml += ALLIES[i].icon;
+      }
+    }
+    document.getElementById("alliesRow").innerText = alliesHtml;
+
+    var min = Math.floor(remainingSec / 60);
+    var sec = remainingSec % 60;
+    var mm = (min < 10 ? "0" : "") + min;
+    var ss = (sec < 10 ? "0" : "") + sec;
+    document.getElementById("timerBar").innerText = isFire
+      ? "🚨 かじ はっせい！ おみずを のんで けそう！"
+      : "つぎの しゅつどう まで: " + mm + ":" + ss;
+  }
+
+  function triggerFire() {
+    isFire = true;
+    pickRandomPlace();
+    var pName = document.getElementById("targetName").innerText;
+    document.getElementById("fireOverlay").style.display = "block";
+    var msg = document.getElementById("statusMsg");
+    msg.innerText = "🚨 " + pName + " が かじだ！ おみず のもう！";
+    msg.className = "status-msg alert";
+    startSiren();
+    renderUI();
+  }
+
+  function extinguishFire() {
+    initAudio();
+    stopSiren();
+    playWaterSound();
+
+    var stream = document.getElementById("waterStream");
+    stream.style.display = "block";
+    document.getElementById("fireOverlay").style.display = "none";
+
+    isFire = false;
+    state.todayCount += 1;
+    state.totalCount += 1;
+    saveState();
+
+    remainingSec = state.intervalMin * 60;
+    var msg = document.getElementById("statusMsg");
+    msg.className = "status-msg";
+    msg.innerText = "✨ しょうか だいせいこう！ ありがとう！";
+
+    renderUI();
+
+    setTimeout(function() {
+      stream.style.display = "none";
+      if (!isFire) {
+        msg.innerText = "たいき ちゅう… おみずの じかんを まってるよ！";
+      }
+    }, 2000);
+  }
+
+  function renderZukan() {
+    var html = "";
+    for (var i = 0; i < ALLIES.length; i++) {
+      var a = ALLIES[i];
+      var unlocked = state.totalCount >= a.need;
+      html += '<div class="stamp-item ' + (unlocked ? 'unlocked' : '') + '">';
+      html += '<div class="stamp-icon">' + (unlocked ? a.icon : "🔒") + '</div>';
+      html += '<div>' + (unlocked ? a.name : a.need + "かい") + '</div>';
+      html += '</div>';
+    }
+    document.getElementById("stampGrid").innerHTML = html;
+  }
+
+  document.getElementById("startBtn").addEventListener("click", function() {
+    initAudio();
+    document.getElementById("startOverlay").style.display = "none";
+    renderUI();
+  });
+
+  document.getElementById("waterBtn").addEventListener("click", extinguishFire);
+
+  document.getElementById("poopBtn").addEventListener("click", function() {
+    initAudio();
+    playFanfare();
+    state.poopCount += 1;
+    saveState();
+    var msg = document.getElementById("statusMsg");
+    msg.className = "status-msg";
+    msg.innerText = "🎉 いいウンチ でた！ すごいぞー！！";
+    renderUI();
+  });
+
+  document.getElementById("testFireBtn").addEventListener("click", function() {
+    initAudio();
+    triggerFire();
+  });
+
+  document.getElementById("zukanBtn").addEventListener("click", function() {
+    renderZukan();
+    document.getElementById("zukanModal").style.display = "flex";
+  });
+
+  document.getElementById("closeZukanBtn").addEventListener("click", function() {
+    document.getElementById("zukanModal").style.display = "none";
+  });
+
+  document.getElementById("intervalBtn").addEventListener("click", function() {
+    var idx = INTERVAL_OPTIONS.indexOf(state.intervalMin);
+    idx = (idx + 1) % INTERVAL_OPTIONS.length;
+    state.intervalMin = INTERVAL_OPTIONS[idx];
+    if (!isFire) {
+      remainingSec = state.intervalMin * 60;
+    }
+    saveState();
+    renderUI();
+  });
+
+  loadState();
+  renderUI();
+
+  setInterval(function() {
+    if (document.getElementById("startOverlay").style.display === "none" && !isFire) {
+      remainingSec -= 1;
+      if (remainingSec <= 0) {
+        triggerFire();
+      } else {
+        renderUI();
+      }
+    }
+  }, 1000);
+})();
+</script>
+</body>
+</html>
