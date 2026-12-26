@@ -36,15 +36,8 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     z-index: 10;
   }
-  .title {
-    font-size: 30px;
-  }
-  .stats {
-    display: flex;
-    gap: 12px;
-    font-size: 22px;
-    font-weight: bold;
-  }
+  .title { font-size: 30px; }
+  .stats { display: flex; gap: 12px; font-size: 22px; font-weight: bold; }
   .stat-badge {
     background: #FFF3E0;
     border: 3px solid #FF9800;
@@ -65,83 +58,177 @@
     color: #C62828;
     animation: pulse 0.8s infinite;
   }
+
   .stage {
     position: relative;
     width: 100%;
-    max-width: 760px;
+    max-width: 820px;
     flex: 1;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 10px;
+    overflow: hidden;
   }
   .scene {
     position: relative;
     width: 100%;
-    height: 290px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-    padding-bottom: 16px;
+    height: 320px;
   }
-  .truck-box {
-    font-size: 125px;
-    line-height: 1;
-  }
-  .water-stream {
+
+  /* 消防車：最初は画面左外に待機 */
+  .truck {
     position: absolute;
-    top: 44%;
-    left: 24%;
-    right: 30%;
-    font-size: 64px;
-    text-align: center;
-    display: none;
-    letter-spacing: 8px;
-    animation: splash 0.25s infinite alternate;
+    bottom: 24px;
+    left: -180px;
+    font-size: 120px;
+    line-height: 1;
+    opacity: 0;
+    z-index: 4;
   }
-  .char-box {
-    position: relative;
+  .scene.extinguishing .truck {
+    animation: truckEnterAndStop 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* 水しぶき：消防車の前で動く */
+  .splash {
+    position: absolute;
+    bottom: 58px;
+    left: 33%;
+    font-size: 62px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .scene.extinguishing .splash {
+    animation: splashPlay 1.2s ease-in-out 1.05s forwards;
+  }
+
+  /* キャラクター枠（最初はaの上に火が乗っている想定なので、aは隠す） */
+  .char-slot {
+    position: absolute;
+    bottom: 20px;
+    right: 12%;
     width: 220px;
     height: 220px;
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 2;
   }
-  .char-img {
-    width: 200px;
-    height: 200px;
-    object-fit: contain;
-    border-radius: 28px;
-    background: rgba(255,255,255,0.75);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.14);
-  }
-  .char-fallback {
+  .char-face {
     width: 200px;
     height: 200px;
     border-radius: 28px;
-    background: rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.88);
     box-shadow: 0 8px 20px rgba(0,0,0,0.14);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 110px;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.7);
   }
-  .fire-overlay {
-    position: absolute;
-    top: -32px;
-    right: -12px;
-    font-size: 95px;
+  .char-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     display: none;
-    animation: flicker 0.35s infinite alternate;
   }
-  .sparkle-overlay {
+  .char-face .emoji {
+    font-size: 112px;
+  }
+
+  /* 火事中：aは隠れて見えない */
+  .scene.fire .char-face {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  /* 消火完了後：bが登場 */
+  .scene.cleared .char-face {
+    animation: charBAppear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  /* 火：最初はキャラaの上で上下に動く */
+  .fire {
     position: absolute;
-    top: -28px;
-    font-size: 64px;
-    display: none;
-    animation: bounce 0.45s infinite alternate;
+    bottom: 155px;
+    right: 15%;
+    font-size: 145px;
+    line-height: 1;
+    z-index: 6;
+    transform-origin: center bottom;
   }
+  .scene.fire .fire {
+    animation: fireBob 0.9s ease-in-out infinite;
+  }
+  .scene.extinguishing .fire {
+    animation: fireMoveRightAndDisappear 2.7s ease-in-out forwards;
+  }
+  .scene.cleared .fire {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes fireBob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(0, -28px) scale(1.06); }
+  }
+  @keyframes fireMoveRightAndDisappear {
+    0% {
+      transform: translate(0, 0) scale(1.05);
+      opacity: 1;
+    }
+    45% {
+      transform: translate(110px, -10px) scale(1);
+      opacity: 1;
+    }
+    72% {
+      transform: translate(110px, -10px) scale(0.95);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(110px, -24px) scale(0.1);
+      opacity: 0;
+    }
+  }
+  @keyframes truckEnterAndStop {
+    0% {
+      left: -180px;
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    38% {
+      left: 20%;
+      opacity: 1;
+    }
+    82% {
+      left: 20%;
+      opacity: 1;
+    }
+    100% {
+      left: 20%;
+      opacity: 0;
+    }
+  }
+  @keyframes splashPlay {
+    0% { opacity: 0; transform: translateX(-10px) scale(0.7); }
+    25% { opacity: 1; transform: translateX(18px) scale(1.1); }
+    55% { opacity: 1; transform: translateX(48px) scale(1.18); }
+    85% { opacity: 0.9; transform: translateX(70px) scale(0.95); }
+    100% { opacity: 0; transform: translateX(85px) scale(0.5); }
+  }
+  @keyframes charBAppear {
+    0% { opacity: 0; transform: scale(0.55) translateY(24px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
   .controls {
     width: 100%;
     max-width: 760px;
@@ -151,11 +238,7 @@
     gap: 14px;
     z-index: 10;
   }
-  .btn-row {
-    display: flex;
-    gap: 14px;
-    justify-content: center;
-  }
+  .btn-row { display: flex; gap: 14px; justify-content: center; }
   button {
     border: none;
     border-radius: 28px;
@@ -163,12 +246,8 @@
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 7px 0 rgba(0,0,0,0.2);
-    transition: transform 0.1s;
   }
-  button:active {
-    transform: translateY(4px);
-    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
-  }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
   .btn-water {
     flex: 1;
     max-width: 520px;
@@ -177,6 +256,7 @@
     font-size: 64px;
     padding: 20px 16px;
   }
+  .btn-water:disabled { background: #90CAF9; }
   .btn-sub {
     background: #FFFFFF;
     color: #555;
@@ -186,7 +266,7 @@
   }
   .start-overlay {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
+    inset: 0;
     background: rgba(25, 118, 210, 0.96);
     display: flex;
     flex-direction: column;
@@ -194,40 +274,20 @@
     justify-content: center;
     z-index: 100;
   }
-  .start-icon {
-    font-size: 120px;
-    margin-bottom: 30px;
-  }
   .start-btn {
+    margin-top: 24px;
     background: #FFCA28;
     font-size: 72px;
     padding: 24px 66px;
     border-radius: 50px;
     box-shadow: 0 10px 0 #F57F17;
   }
-  @keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.04); }
-    100% { transform: scale(1); }
-  }
-  @keyframes flicker {
-    0% { transform: scale(0.95) rotate(-6deg); }
-    100% { transform: scale(1.12) rotate(6deg); }
-  }
-  @keyframes splash {
-    0% { transform: translateX(-5px); }
-    100% { transform: translateX(7px); }
-  }
-  @keyframes bounce {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-10px); }
-  }
 </style>
 </head>
 <body>
 
 <div class="start-overlay" id="startOverlay">
-  <div class="start-icon">🚒💧</div>
+  <div style="font-size:120px;">🚒🔥</div>
   <button class="start-btn" id="startBtn">▶️</button>
 </div>
 
@@ -239,17 +299,18 @@
   </div>
 </div>
 
-<div class="timer-bar" id="timerBar">⏱ 30:00</div>
+<div class="timer-bar alert" id="timerBar">🚨🔥🚨</div>
 
 <div class="stage">
-  <div class="scene">
-    <div class="truck-box">🚒</div>
-    <div class="water-stream" id="waterStream">💧💦💧💦</div>
-    <div class="char-box">
-      <div class="fire-overlay" id="fireOverlay">🔥</div>
-      <div class="sparkle-overlay" id="sparkleOverlay">✨🎉✨</div>
-      <img class="char-img" id="charImg" src="images/1-b.png" alt="" style="display:none;">
-      <div class="char-fallback" id="charFallback">😊</div>
+  <div class="scene fire" id="scene">
+    <div class="truck" id="truck">🚒</div>
+    <div class="splash" id="splash">💦💧💦</div>
+    <div class="fire" id="fire">🔥</div>
+    <div class="char-slot">
+      <div class="char-face" id="charFace">
+        <img id="charImg" alt="">
+        <span class="emoji" id="charEmoji">😄</span>
+      </div>
     </div>
   </div>
 </div>
@@ -266,74 +327,53 @@
 
 <script>
 (function() {
-  // 1〜10番のキャラクター設定（画像がない間は絵文字で代用）
-  // 画像は images/1-a.png, images/1-b.png ... images/10-a.png, images/10-b.png に置く
   var CHAR_COUNT = 10;
   var IMG_DIR = "images/";
   var IMG_EXT = ".png";
-
-  var FALLBACK_A = ["😣", "😖", "😫", "😨", "😰", "😭", "😿", "🥶", "🥵", "😵"];
-  var FALLBACK_B = ["😄", "😁", "😆", "🥳", "🤩", "😺", "😎", "🤗", "😇", "🎉"];
-
+  var FALLBACK_A = ["😣","😖","😫","😨","😰","😭","😿","🥶","🥵","😵"];
+  var FALLBACK_B = ["😄","😁","😆","🥳","🤩","😺","😎","🤗","😇","🎉"];
   var INTERVAL_OPTIONS = [15, 30, 45, 60];
 
-  var state = {
-    todayDate: getTodayKey(),
-    todayCount: 0,
-    totalCount: 0,
-    intervalMin: 30
-  };
-
-  var currentCharId = 1;
-  var isFire = false;
-  var isCleared = false;
-  var remainingSec = state.intervalMin * 60;
+  var state = { todayDate: todayKey(), todayCount: 0, totalCount: 0, intervalMin: 30 };
+  var currentId = 1;
+  var phase = "fire"; // "fire" | "extinguishing" | "cleared" | "waiting"
+  var remainingSec = 30 * 60;
   var audioCtx = null;
   var sirenTimer = null;
-  var clearTimer = null;
+  var seqTimer = null;
 
-  function getTodayKey() {
+  function todayKey() {
     var d = new Date();
     return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
   }
 
   function loadState() {
     try {
-      var saved = localStorage.getItem("fire_truck_water_v3");
-      if (saved) {
-        var obj = JSON.parse(saved);
-        state.totalCount = obj.totalCount || 0;
-        state.intervalMin = obj.intervalMin || 30;
-        if (obj.todayDate === getTodayKey()) {
-          state.todayCount = obj.todayCount || 0;
-        } else {
-          state.todayDate = getTodayKey();
-          state.todayCount = 0;
-        }
+      var raw = localStorage.getItem("fire_truck_water_v4");
+      if (raw) {
+        var o = JSON.parse(raw);
+        state.totalCount = o.totalCount || 0;
+        state.intervalMin = o.intervalMin || 30;
+        state.todayCount = (o.todayDate === todayKey()) ? (o.todayCount || 0) : 0;
       }
     } catch (e) {}
     remainingSec = state.intervalMin * 60;
   }
 
   function saveState() {
-    try {
-      localStorage.setItem("fire_truck_water_v3", JSON.stringify(state));
-    } catch (e) {}
+    state.todayDate = todayKey();
+    try { localStorage.setItem("fire_truck_water_v4", JSON.stringify(state)); } catch (e) {}
   }
 
   function initAudio() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !audioCtx) {
-        audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      if (AC && !audioCtx) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     } catch (e) {}
   }
 
-  function playTone(freq, duration, type, delay) {
+  function tone(freq, dur, type, delay) {
     if (!audioCtx) return;
     try {
       var osc = audioCtx.createOscillator();
@@ -342,172 +382,138 @@
       osc.frequency.value = freq;
       var t = audioCtx.currentTime + (delay || 0);
       gain.gain.setValueAtTime(0.18, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(t);
-      osc.stop(t + duration);
+      osc.stop(t + dur);
     } catch (e) {}
   }
 
   function startSiren() {
     stopSiren();
-    playTone(880, 0.35, "square", 0);
-    playTone(660, 0.35, "square", 0.35);
-    sirenTimer = setInterval(function() {
-      playTone(880, 0.35, "square", 0);
-      playTone(660, 0.35, "square", 0.35);
-    }, 1200);
+    var ring = function() {
+      tone(880, 0.3, "square", 0);
+      tone(660, 0.3, "square", 0.3);
+    };
+    ring();
+    sirenTimer = setInterval(ring, 1200);
   }
 
   function stopSiren() {
-    if (sirenTimer) {
-      clearInterval(sirenTimer);
-      sirenTimer = null;
-    }
+    if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
   }
 
-  function playWaterSound() {
-    playTone(523, 0.12, "sine", 0);
-    playTone(659, 0.12, "sine", 0.12);
-    playTone(784, 0.15, "sine", 0.24);
-    playTone(1046, 0.35, "triangle", 0.38);
-  }
-
-  function pickRandomCharId() {
-    var nextId = Math.floor(Math.random() * CHAR_COUNT) + 1;
-    if (CHAR_COUNT > 1 && nextId === currentCharId) {
-      nextId = (nextId % CHAR_COUNT) + 1;
-    }
-    currentCharId = nextId;
-  }
-
-  function showCharFace(suffix) {
+  function setCharFace(suffix) {
     var img = document.getElementById("charImg");
-    var fallback = document.getElementById("charFallback");
-    var idx = currentCharId - 1;
-    var emoji = (suffix === "a") ? FALLBACK_A[idx] : FALLBACK_B[idx];
-
-    fallback.innerText = emoji || "😊";
-    fallback.style.display = "flex";
+    var emoji = document.getElementById("charEmoji");
+    var idx = currentId - 1;
+    emoji.textContent = (suffix === "a") ? FALLBACK_A[idx] : FALLBACK_B[idx];
+    emoji.style.display = "block";
     img.style.display = "none";
-
-    img.onload = function() {
-      img.style.display = "block";
-      fallback.style.display = "none";
-    };
-    img.onerror = function() {
-      img.style.display = "none";
-      fallback.style.display = "flex";
-    };
-    img.src = IMG_DIR + currentCharId + "-" + suffix + IMG_EXT + "?t=" + Date.now();
+    img.onload = function() { img.style.display = "block"; emoji.style.display = "none"; };
+    img.onerror = function() { img.style.display = "none"; emoji.style.display = "block"; };
+    img.src = IMG_DIR + currentId + "-" + suffix + IMG_EXT + "?t=" + Date.now();
   }
 
-  function renderUI() {
-    document.getElementById("todayCount").innerText = state.todayCount;
-    document.getElementById("totalCount").innerText = state.totalCount;
-    document.getElementById("intervalBtn").innerText = "⏱ " + state.intervalMin;
+  function setSceneClass(cls) {
+    var scene = document.getElementById("scene");
+    scene.className = "scene " + cls;
+    // アニメーション再発火用
+    void scene.offsetWidth;
+  }
 
-    var min = Math.floor(remainingSec / 60);
-    var sec = remainingSec % 60;
-    var mm = (min < 10 ? "0" : "") + min;
-    var ss = (sec < 10 ? "0" : "") + sec;
+  function updateHUD() {
+    document.getElementById("todayCount").textContent = state.todayCount;
+    document.getElementById("totalCount").textContent = state.totalCount;
+    document.getElementById("intervalBtn").textContent = "⏱ " + state.intervalMin;
     var bar = document.getElementById("timerBar");
-    if (isFire) {
-      bar.innerText = "🚨🔥🚨";
+    if (phase === "fire" || phase === "extinguishing") {
+      bar.textContent = "🚨🔥🚨";
       bar.className = "timer-bar alert";
     } else {
-      bar.innerText = "⏱ " + mm + ":" + ss;
+      var m = Math.floor(remainingSec / 60);
+      var s = remainingSec % 60;
+      bar.textContent = "⏱ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
       bar.className = "timer-bar";
     }
   }
 
-  function triggerFire() {
-    if (clearTimer) {
-      clearTimeout(clearTimer);
-      clearTimer = null;
-    }
-    isFire = true;
-    isCleared = false;
-    pickRandomCharId();
-    showCharFace("a");
-    document.getElementById("fireOverlay").style.display = "block";
-    document.getElementById("sparkleOverlay").style.display = "none";
+  function enterFire() {
+    if (seqTimer) { clearTimeout(seqTimer); seqTimer = null; }
+    phase = "fire";
+    currentId = (currentId % CHAR_COUNT) + Math.floor(Math.random() * (CHAR_COUNT - 1)) + 1;
+    if (currentId > CHAR_COUNT) currentId = ((currentId - 1) % CHAR_COUNT) + 1;
+    setCharFace("a"); // 最初はaの上に火が乗る想定（CSSでaは非表示）
+    setSceneClass("fire");
+    document.getElementById("waterBtn").disabled = false;
     startSiren();
-    renderUI();
+    updateHUD();
   }
 
-  function extinguishFire() {
+  function extinguish() {
+    if (phase === "extinguishing") return;
     initAudio();
     stopSiren();
-    playWaterSound();
+    phase = "extinguishing";
+    document.getElementById("waterBtn").disabled = true;
 
-    var stream = document.getElementById("waterStream");
-    stream.style.display = "block";
-    document.getElementById("fireOverlay").style.display = "none";
-    document.getElementById("sparkleOverlay").style.display = "block";
+    // 消防車到着＆放水音
+    tone(523, 0.14, "triangle", 1.05);
+    tone(659, 0.14, "triangle", 1.22);
+    tone(784, 0.16, "triangle", 1.39);
+    tone(1046, 0.35, "triangle", 1.58);
 
-    // 消火後に笑ってる顔（画像 b）を表示
-    showCharFace("b");
+    setSceneClass("extinguishing");
+    updateHUD();
 
-    isFire = false;
-    isCleared = true;
-    state.todayCount += 1;
-    state.totalCount += 1;
-    saveState();
-
-    remainingSec = state.intervalMin * 60;
-    renderUI();
-
-    setTimeout(function() {
-      stream.style.display = "none";
-    }, 1800);
-
-    if (clearTimer) {
-      clearTimeout(clearTimer);
-    }
-    clearTimer = setTimeout(function() {
-      isCleared = false;
-      document.getElementById("sparkleOverlay").style.display = "none";
-    }, 5000);
+    // 火が消えたあと（2.75s）にキャラbを表示
+    seqTimer = setTimeout(function() {
+      phase = "cleared";
+      setCharFace("b");
+      setSceneClass("cleared");
+      state.todayCount += 1;
+      state.totalCount += 1;
+      remainingSec = state.intervalMin * 60;
+      saveState();
+      document.getElementById("waterBtn").disabled = false;
+      updateHUD();
+    }, 2750);
   }
 
   document.getElementById("startBtn").addEventListener("click", function() {
     initAudio();
     document.getElementById("startOverlay").style.display = "none";
-    showCharFace("b");
-    renderUI();
+    enterFire();
   });
 
-  document.getElementById("waterBtn").addEventListener("click", extinguishFire);
-
+  document.getElementById("waterBtn").addEventListener("click", extinguish);
   document.getElementById("testFireBtn").addEventListener("click", function() {
     initAudio();
-    triggerFire();
+    enterFire();
   });
 
   document.getElementById("intervalBtn").addEventListener("click", function() {
-    var idx = INTERVAL_OPTIONS.indexOf(state.intervalMin);
-    idx = (idx + 1) % INTERVAL_OPTIONS.length;
-    state.intervalMin = INTERVAL_OPTIONS[idx];
-    if (!isFire) {
-      remainingSec = state.intervalMin * 60;
-    }
+    var i = INTERVAL_OPTIONS.indexOf(state.intervalMin);
+    state.intervalMin = INTERVAL_OPTIONS[(i + 1) % INTERVAL_OPTIONS.length];
+    remainingSec = state.intervalMin * 60;
     saveState();
-    renderUI();
+    updateHUD();
   });
 
   loadState();
-  showCharFace("b");
-  renderUI();
+  setCharFace("a");
+  updateHUD();
+  // スタート画面を閉じた後にサイレン開始するため、初期は待機
+  stopSiren();
 
   setInterval(function() {
-    if (document.getElementById("startOverlay").style.display === "none" && !isFire) {
+    if (document.getElementById("startOverlay").style.display === "none" && phase === "cleared") {
       remainingSec -= 1;
       if (remainingSec <= 0) {
-        triggerFire();
+        enterFire();
       } else {
-        renderUI();
+        updateHUD();
       }
     }
   }, 1000);
