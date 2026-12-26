@@ -62,7 +62,7 @@
   .stage {
     position: relative;
     width: 100%;
-    max-width: 820px;
+    max-width: 900px;
     flex: 1;
     display: flex;
     align-items: center;
@@ -72,15 +72,15 @@
   .scene {
     position: relative;
     width: 100%;
-    height: 320px;
+    height: 360px;
   }
 
-  /* 消防車：最初は画面左外に待機 */
+  /* 消防車：左から来て、中央キャラのすぐ左で停止 */
   .truck {
     position: absolute;
-    bottom: 24px;
+    bottom: 34px;
     left: -180px;
-    font-size: 120px;
+    font-size: clamp(88px, 14vw, 126px);
     line-height: 1;
     opacity: 0;
     z-index: 4;
@@ -89,38 +89,40 @@
     animation: truckEnterAndStop 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  /* 水しぶき：消防車の前で動く */
+  /* 水しぶき：消防車と中央キャラのあいだで動く */
   .splash {
     position: absolute;
-    bottom: 58px;
-    left: 33%;
-    font-size: 62px;
+    bottom: 72px;
+    left: calc(50% - min(145px, 24vw));
+    transform: translateX(-50%);
+    font-size: clamp(44px, 7vw, 66px);
     opacity: 0;
     pointer-events: none;
     z-index: 5;
   }
   .scene.extinguishing .splash {
-    animation: splashPlay 1.2s ease-in-out 1.05s forwards;
+    animation: splashPlay 1.25s ease-in-out 1.05s forwards;
   }
 
-  /* キャラクター枠（最初はaの上に火が乗っている想定なので、aは隠す） */
+  /* キャラクター枠：画面ど真ん中に配置 */
   .char-slot {
     position: absolute;
-    bottom: 20px;
-    right: 12%;
-    width: 220px;
-    height: 220px;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(320px, 74vw);
+    height: min(320px, 74vw);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 2;
   }
   .char-face {
-    width: 200px;
-    height: 200px;
-    border-radius: 28px;
-    background: rgba(255,255,255,0.88);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    width: 100%;
+    height: 100%;
+    border-radius: 36px;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.16);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -135,25 +137,25 @@
     display: none;
   }
   .char-face .emoji {
-    font-size: 112px;
+    font-size: clamp(130px, 24vw, 190px);
+    line-height: 1;
   }
 
-  /* 火事中：aは隠れて見えない */
   .scene.fire .char-face {
     opacity: 0;
     transform: scale(0.7);
   }
-  /* 消火完了後：bが登場 */
   .scene.cleared .char-face {
     animation: charBAppear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   }
 
-  /* 火：最初はキャラaの上で上下に動く */
+  /* 火：最初は中央キャラの上で上下に動く */
   .fire {
     position: absolute;
-    bottom: 155px;
-    right: 15%;
-    font-size: 145px;
+    bottom: 135px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(115px, 20vw, 160px);
     line-height: 1;
     z-index: 6;
     transform-origin: center bottom;
@@ -170,24 +172,24 @@
   }
 
   @keyframes fireBob {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(0, -28px) scale(1.06); }
+    0%, 100% { transform: translate(-50%, 0) scale(1); }
+    50% { transform: translate(-50%, -30px) scale(1.06); }
   }
   @keyframes fireMoveRightAndDisappear {
     0% {
-      transform: translate(0, 0) scale(1.05);
+      transform: translate(-50%, 0) scale(1.05);
       opacity: 1;
     }
     45% {
-      transform: translate(110px, -10px) scale(1);
+      transform: translate(calc(-50% + min(115px, 18vw)), -10px) scale(1);
       opacity: 1;
     }
     72% {
-      transform: translate(110px, -10px) scale(0.95);
+      transform: translate(calc(-50% + min(115px, 18vw)), -10px) scale(0.95);
       opacity: 1;
     }
     100% {
-      transform: translate(110px, -24px) scale(0.1);
+      transform: translate(calc(-50% + min(115px, 18vw)), -26px) scale(0.1);
       opacity: 0;
     }
   }
@@ -200,24 +202,24 @@
       opacity: 1;
     }
     38% {
-      left: 20%;
+      left: calc(50% - min(275px, 46vw));
       opacity: 1;
     }
     82% {
-      left: 20%;
+      left: calc(50% - min(275px, 46vw));
       opacity: 1;
     }
     100% {
-      left: 20%;
+      left: calc(50% - min(275px, 46vw));
       opacity: 0;
     }
   }
   @keyframes splashPlay {
-    0% { opacity: 0; transform: translateX(-10px) scale(0.7); }
-    25% { opacity: 1; transform: translateX(18px) scale(1.1); }
-    55% { opacity: 1; transform: translateX(48px) scale(1.18); }
-    85% { opacity: 0.9; transform: translateX(70px) scale(0.95); }
-    100% { opacity: 0; transform: translateX(85px) scale(0.5); }
+    0% { opacity: 0; transform: translate(calc(-50% - 12px), 0) scale(0.7); }
+    25% { opacity: 1; transform: translate(calc(-50% + 16px), 0) scale(1.1); }
+    55% { opacity: 1; transform: translate(calc(-50% + 44px), 0) scale(1.18); }
+    85% { opacity: 0.9; transform: translate(calc(-50% + 66px), 0) scale(0.95); }
+    100% { opacity: 0; transform: translate(calc(-50% + 82px), 0) scale(0.5); }
   }
   @keyframes charBAppear {
     0% { opacity: 0; transform: scale(0.55) translateY(24px); }
@@ -336,7 +338,7 @@
 
   var state = { todayDate: todayKey(), todayCount: 0, totalCount: 0, intervalMin: 30 };
   var currentId = 1;
-  var phase = "fire"; // "fire" | "extinguishing" | "cleared" | "waiting"
+  var phase = "fire";
   var remainingSec = 30 * 60;
   var audioCtx = null;
   var sirenTimer = null;
@@ -419,7 +421,6 @@
   function setSceneClass(cls) {
     var scene = document.getElementById("scene");
     scene.className = "scene " + cls;
-    // アニメーション再発火用
     void scene.offsetWidth;
   }
 
@@ -444,7 +445,7 @@
     phase = "fire";
     currentId = (currentId % CHAR_COUNT) + Math.floor(Math.random() * (CHAR_COUNT - 1)) + 1;
     if (currentId > CHAR_COUNT) currentId = ((currentId - 1) % CHAR_COUNT) + 1;
-    setCharFace("a"); // 最初はaの上に火が乗る想定（CSSでaは非表示）
+    setCharFace("a");
     setSceneClass("fire");
     document.getElementById("waterBtn").disabled = false;
     startSiren();
@@ -458,7 +459,6 @@
     phase = "extinguishing";
     document.getElementById("waterBtn").disabled = true;
 
-    // 消防車到着＆放水音
     tone(523, 0.14, "triangle", 1.05);
     tone(659, 0.14, "triangle", 1.22);
     tone(784, 0.16, "triangle", 1.39);
@@ -467,7 +467,6 @@
     setSceneClass("extinguishing");
     updateHUD();
 
-    // 火が消えたあと（2.75s）にキャラbを表示
     seqTimer = setTimeout(function() {
       phase = "cleared";
       setCharFace("b");
@@ -504,7 +503,6 @@
   loadState();
   setCharFace("a");
   updateHUD();
-  // スタート画面を閉じた後にサイレン開始するため、初期は待機
   stopSiren();
 
   setInterval(function() {
