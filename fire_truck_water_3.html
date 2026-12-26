@@ -13,12 +13,13 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  body {
+  html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
     font-family: sans-serif;
     background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 70%, #81C784 70%, #4CAF50 100%);
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -28,30 +29,32 @@
   }
   .header {
     width: 100%;
-    padding: 12px 18px;
+    padding: 8px 16px;
     background: rgba(255, 255, 255, 0.9);
     display: flex;
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     z-index: 10;
+    flex-shrink: 0;
   }
-  .title { font-size: 30px; }
-  .stats { display: flex; gap: 12px; font-size: 22px; font-weight: bold; }
+  .title { font-size: 26px; }
+  .stats { display: flex; gap: 10px; font-size: 20px; font-weight: bold; }
   .stat-badge {
     background: #FFF3E0;
     border: 3px solid #FF9800;
     border-radius: 20px;
-    padding: 4px 14px;
+    padding: 2px 12px;
   }
   .timer-bar {
     width: 100%;
     background: rgba(255,255,255,0.88);
     text-align: center;
-    padding: 8px;
-    font-size: 26px;
+    padding: 5px;
+    font-size: 22px;
     font-weight: bold;
     color: #1565C0;
+    flex-shrink: 0;
   }
   .timer-bar.alert {
     background: #FFEBEE;
@@ -63,7 +66,8 @@
     position: relative;
     width: 100%;
     max-width: 900px;
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,14 +76,15 @@
   .scene {
     position: relative;
     width: 100%;
-    height: 360px;
+    height: 100%;
+    max-height: 300px;
   }
 
   .truck {
     position: absolute;
-    bottom: 34px;
+    bottom: 16px;
     left: -180px;
-    font-size: clamp(88px, 14vw, 126px);
+    font-size: clamp(72px, 11vw, 108px);
     line-height: 1;
     opacity: 0;
     z-index: 4;
@@ -90,10 +95,10 @@
 
   .splash {
     position: absolute;
-    bottom: 72px;
-    left: calc(50% - min(145px, 24vw));
+    bottom: 52px;
+    left: calc(50% - min(135px, 22vw));
     transform: translateX(-50%);
-    font-size: clamp(44px, 7vw, 66px);
+    font-size: clamp(38px, 6vw, 58px);
     opacity: 0;
     pointer-events: none;
     z-index: 5;
@@ -104,11 +109,11 @@
 
   .char-slot {
     position: absolute;
-    bottom: 26px;
+    bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(320px, 74vw);
-    height: min(320px, 74vw);
+    width: min(230px, 50vh);
+    height: min(230px, 50vh);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -117,8 +122,8 @@
   .char-face {
     width: 100%;
     height: 100%;
-    border-radius: 36px;
-    background: rgba(255,255,255,0.9);
+    border-radius: 32px;
+    background: rgba(255,255,255,0.92);
     box-shadow: 0 10px 26px rgba(0,0,0,0.16);
     display: flex;
     align-items: center;
@@ -134,7 +139,7 @@
     display: none;
   }
   .char-face .emoji {
-    font-size: clamp(130px, 24vw, 190px);
+    font-size: clamp(100px, 20vh, 160px);
     line-height: 1;
   }
 
@@ -148,10 +153,10 @@
 
   .fire {
     position: absolute;
-    bottom: 135px;
+    bottom: 60px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: clamp(115px, 20vw, 160px);
+    font-size: clamp(90px, 18vh, 135px);
     line-height: 1;
     z-index: 6;
     transform-origin: center bottom;
@@ -169,7 +174,7 @@
 
   @keyframes fireBob {
     0%, 100% { transform: translate(-50%, 0) scale(1); }
-    50% { transform: translate(-50%, -30px) scale(1.06); }
+    50% { transform: translate(-50%, -22px) scale(1.06); }
   }
   @keyframes fireMoveRightAndDisappear {
     0% {
@@ -177,24 +182,24 @@
       opacity: 1;
     }
     45% {
-      transform: translate(calc(-50% + min(115px, 18vw)), -10px) scale(1);
+      transform: translate(calc(-50% + min(115px, 18vw)), -8px) scale(1);
       opacity: 1;
     }
     72% {
-      transform: translate(calc(-50% + min(115px, 18vw)), -10px) scale(0.95);
+      transform: translate(calc(-50% + min(115px, 18vw)), -8px) scale(0.95);
       opacity: 1;
     }
     100% {
-      transform: translate(calc(-50% + min(115px, 18vw)), -26px) scale(0.1);
+      transform: translate(calc(-50% + min(115px, 18vw)), -22px) scale(0.1);
       opacity: 0;
     }
   }
   @keyframes truckEnterAndStop {
     0% { left: -180px; opacity: 0; }
     15% { opacity: 1; }
-    38% { left: calc(50% - min(275px, 46vw)); opacity: 1; }
-    82% { left: calc(50% - min(275px, 46vw)); opacity: 1; }
-    100% { left: calc(50% - min(275px, 46vw)); opacity: 0; }
+    38% { left: calc(50% - min(255px, 42vw)); opacity: 1; }
+    82% { left: calc(50% - min(255px, 42vw)); opacity: 1; }
+    100% { left: calc(50% - min(255px, 42vw)); opacity: 0; }
   }
   @keyframes splashPlay {
     0% { opacity: 0; transform: translate(calc(-50% - 12px), 0) scale(0.7); }
@@ -204,48 +209,49 @@
     100% { opacity: 0; transform: translate(calc(-50% + 82px), 0) scale(0.5); }
   }
   @keyframes charBAppear {
-    0% { opacity: 0; transform: scale(0.55) translateY(24px); }
+    0% { opacity: 0; transform: scale(0.55) translateY(20px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
   @keyframes pulse {
     0% { transform: scale(1); }
-    50% { transform: scale(1.04); }
+    50% { transform: scale(1.03); }
     100% { transform: scale(1); }
   }
 
   .controls {
     width: 100%;
     max-width: 760px;
-    padding: 12px 18px 26px;
+    padding: 8px 16px 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
     z-index: 10;
+    flex-shrink: 0;
   }
-  .btn-row { display: flex; gap: 14px; justify-content: center; }
+  .btn-row { display: flex; gap: 12px; justify-content: center; }
   button {
     border: none;
-    border-radius: 28px;
+    border-radius: 26px;
     font-family: inherit;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 7px 0 rgba(0,0,0,0.2);
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
   }
-  button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
   .btn-water {
     flex: 1;
     max-width: 520px;
     background: #2196F3;
     color: #fff;
-    font-size: 64px;
-    padding: 20px 16px;
+    font-size: 48px;
+    padding: 12px 16px;
   }
   .btn-water:disabled { background: #90CAF9; }
   .btn-sub {
     background: #FFFFFF;
     color: #555;
-    font-size: 26px;
-    padding: 10px 22px;
+    font-size: 22px;
+    padding: 8px 20px;
     box-shadow: 0 4px 0 rgba(0,0,0,0.15);
   }
   .start-overlay {
@@ -259,10 +265,10 @@
     z-index: 100;
   }
   .start-btn {
-    margin-top: 24px;
+    margin-top: 20px;
     background: #FFCA28;
-    font-size: 72px;
-    padding: 24px 66px;
+    font-size: 64px;
+    padding: 20px 58px;
     border-radius: 50px;
     box-shadow: 0 10px 0 #F57F17;
   }
@@ -271,7 +277,7 @@
 <body>
 
 <div class="start-overlay" id="startOverlay">
-  <div style="font-size:120px;">🚒🔥</div>
+  <div style="font-size:110px;">🚒🔥</div>
   <button class="start-btn" id="startBtn">▶️</button>
 </div>
 
@@ -313,9 +319,8 @@
 (function() {
   var CHAR_COUNT = 15;
   var IMG_DIR = "images/";
-  var IMG_EXT = ".png";
-  // 消火後の笑顔画像（images/1-b.png 〜 10-b.png）だけを使用
-  var FALLBACK_B = ["😄","😁","😆","🥳","🤩","😺","😎","🤗","😇","🎉"];
+  var IMG_EXTS = [".png", ".jpg", ".jpeg", ".webp"];
+  var FALLBACK_B = ["😄","😁","😆","🥳","🤩","😺","😎","🤗","😇","🎉","🌟","🎈","👏","💖","🙌"];
   var INTERVAL_OPTIONS = [15, 30, 45, 60];
 
   var state = { todayDate: todayKey(), todayCount: 0, totalCount: 0, intervalMin: 30 };
@@ -391,13 +396,30 @@
   function showClearedFace() {
     var img = document.getElementById("charImg");
     var emoji = document.getElementById("charEmoji");
-    var idx = currentId - 1;
+    var idx = (currentId - 1) % FALLBACK_B.length;
+    var tryIdx = 0;
+    var cacheBust = "?t=" + Date.now();
+
     emoji.textContent = FALLBACK_B[idx] || "😄";
     emoji.style.display = "block";
     img.style.display = "none";
-    img.onload = function() { img.style.display = "block"; emoji.style.display = "none"; };
-    img.onerror = function() { img.style.display = "none"; emoji.style.display = "block"; };
-    img.src = IMG_DIR + currentId + "-b" + IMG_EXT + "?t=" + Date.now();
+
+    img.onload = function() {
+      img.style.display = "block";
+      emoji.style.display = "none";
+    };
+
+    img.onerror = function() {
+      tryIdx += 1;
+      if (tryIdx < IMG_EXTS.length) {
+        img.src = IMG_DIR + currentId + "-b" + IMG_EXTS[tryIdx] + cacheBust;
+      } else {
+        img.style.display = "none";
+        emoji.style.display = "block";
+      }
+    };
+
+    img.src = IMG_DIR + currentId + "-b" + IMG_EXTS[0] + cacheBust;
   }
 
   function setSceneClass(cls) {
