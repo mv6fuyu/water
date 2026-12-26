@@ -75,7 +75,6 @@
     height: 360px;
   }
 
-  /* 消防車：左から来て、中央キャラのすぐ左で停止 */
   .truck {
     position: absolute;
     bottom: 34px;
@@ -89,7 +88,6 @@
     animation: truckEnterAndStop 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  /* 水しぶき：消防車と中央キャラのあいだで動く */
   .splash {
     position: absolute;
     bottom: 72px;
@@ -104,7 +102,6 @@
     animation: splashPlay 1.25s ease-in-out 1.05s forwards;
   }
 
-  /* キャラクター枠：画面ど真ん中に配置 */
   .char-slot {
     position: absolute;
     bottom: 26px;
@@ -149,7 +146,6 @@
     animation: charBAppear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   }
 
-  /* 火：最初は中央キャラの上で上下に動く */
   .fire {
     position: absolute;
     bottom: 135px;
@@ -194,25 +190,11 @@
     }
   }
   @keyframes truckEnterAndStop {
-    0% {
-      left: -180px;
-      opacity: 0;
-    }
-    15% {
-      opacity: 1;
-    }
-    38% {
-      left: calc(50% - min(275px, 46vw));
-      opacity: 1;
-    }
-    82% {
-      left: calc(50% - min(275px, 46vw));
-      opacity: 1;
-    }
-    100% {
-      left: calc(50% - min(275px, 46vw));
-      opacity: 0;
-    }
+    0% { left: -180px; opacity: 0; }
+    15% { opacity: 1; }
+    38% { left: calc(50% - min(275px, 46vw)); opacity: 1; }
+    82% { left: calc(50% - min(275px, 46vw)); opacity: 1; }
+    100% { left: calc(50% - min(275px, 46vw)); opacity: 0; }
   }
   @keyframes splashPlay {
     0% { opacity: 0; transform: translate(calc(-50% - 12px), 0) scale(0.7); }
@@ -264,258 +246,3 @@
     color: #555;
     font-size: 26px;
     padding: 10px 22px;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-  }
-  .start-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(25, 118, 210, 0.96);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-  }
-  .start-btn {
-    margin-top: 24px;
-    background: #FFCA28;
-    font-size: 72px;
-    padding: 24px 66px;
-    border-radius: 50px;
-    box-shadow: 0 10px 0 #F57F17;
-  }
-</style>
-</head>
-<body>
-
-<div class="start-overlay" id="startOverlay">
-  <div style="font-size:120px;">🚒🔥</div>
-  <button class="start-btn" id="startBtn">▶️</button>
-</div>
-
-<div class="header">
-  <div class="title">🚒</div>
-  <div class="stats">
-    <div class="stat-badge">💧 <span id="todayCount">0</span></div>
-    <div class="stat-badge">⭐ <span id="totalCount">0</span></div>
-  </div>
-</div>
-
-<div class="timer-bar alert" id="timerBar">🚨🔥🚨</div>
-
-<div class="stage">
-  <div class="scene fire" id="scene">
-    <div class="truck" id="truck">🚒</div>
-    <div class="splash" id="splash">💦💧💦</div>
-    <div class="fire" id="fire">🔥</div>
-    <div class="char-slot">
-      <div class="char-face" id="charFace">
-        <img id="charImg" alt="">
-        <span class="emoji" id="charEmoji">😄</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="controls">
-  <div class="btn-row">
-    <button class="btn-water" id="waterBtn">💧</button>
-  </div>
-  <div class="btn-row">
-    <button class="btn-sub" id="testFireBtn">🚨</button>
-    <button class="btn-sub" id="intervalBtn">⏱ 30</button>
-  </div>
-</div>
-
-<script>
-(function() {
-  var CHAR_COUNT = 10;
-  var IMG_DIR = "images/";
-  var IMG_EXT = ".png";
-  var FALLBACK_A = ["😣","😖","😫","😨","😰","😭","😿","🥶","🥵","😵"];
-  var FALLBACK_B = ["😄","😁","😆","🥳","🤩","😺","😎","🤗","😇","🎉"];
-  var INTERVAL_OPTIONS = [15, 30, 45, 60];
-
-  var state = { todayDate: todayKey(), todayCount: 0, totalCount: 0, intervalMin: 30 };
-  var currentId = 1;
-  var phase = "fire";
-  var remainingSec = 30 * 60;
-  var audioCtx = null;
-  var sirenTimer = null;
-  var seqTimer = null;
-
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
-
-  function loadState() {
-    try {
-      var raw = localStorage.getItem("fire_truck_water_v4");
-      if (raw) {
-        var o = JSON.parse(raw);
-        state.totalCount = o.totalCount || 0;
-        state.intervalMin = o.intervalMin || 30;
-        state.todayCount = (o.todayDate === todayKey()) ? (o.todayCount || 0) : 0;
-      }
-    } catch (e) {}
-    remainingSec = state.intervalMin * 60;
-  }
-
-  function saveState() {
-    state.todayDate = todayKey();
-    try { localStorage.setItem("fire_truck_water_v4", JSON.stringify(state)); } catch (e) {}
-  }
-
-  function initAudio() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !audioCtx) audioCtx = new AC();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    } catch (e) {}
-  }
-
-  function tone(freq, dur, type, delay) {
-    if (!audioCtx) return;
-    try {
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      var t = audioCtx.currentTime + (delay || 0);
-      gain.gain.setValueAtTime(0.18, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + dur);
-    } catch (e) {}
-  }
-
-  function startSiren() {
-    stopSiren();
-    var ring = function() {
-      tone(880, 0.3, "square", 0);
-      tone(660, 0.3, "square", 0.3);
-    };
-    ring();
-    sirenTimer = setInterval(ring, 1200);
-  }
-
-  function stopSiren() {
-    if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
-  }
-
-  function setCharFace(suffix) {
-    var img = document.getElementById("charImg");
-    var emoji = document.getElementById("charEmoji");
-    var idx = currentId - 1;
-    emoji.textContent = (suffix === "a") ? FALLBACK_A[idx] : FALLBACK_B[idx];
-    emoji.style.display = "block";
-    img.style.display = "none";
-    img.onload = function() { img.style.display = "block"; emoji.style.display = "none"; };
-    img.onerror = function() { img.style.display = "none"; emoji.style.display = "block"; };
-    img.src = IMG_DIR + currentId + "-" + suffix + IMG_EXT + "?t=" + Date.now();
-  }
-
-  function setSceneClass(cls) {
-    var scene = document.getElementById("scene");
-    scene.className = "scene " + cls;
-    void scene.offsetWidth;
-  }
-
-  function updateHUD() {
-    document.getElementById("todayCount").textContent = state.todayCount;
-    document.getElementById("totalCount").textContent = state.totalCount;
-    document.getElementById("intervalBtn").textContent = "⏱ " + state.intervalMin;
-    var bar = document.getElementById("timerBar");
-    if (phase === "fire" || phase === "extinguishing") {
-      bar.textContent = "🚨🔥🚨";
-      bar.className = "timer-bar alert";
-    } else {
-      var m = Math.floor(remainingSec / 60);
-      var s = remainingSec % 60;
-      bar.textContent = "⏱ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      bar.className = "timer-bar";
-    }
-  }
-
-  function enterFire() {
-    if (seqTimer) { clearTimeout(seqTimer); seqTimer = null; }
-    phase = "fire";
-    currentId = (currentId % CHAR_COUNT) + Math.floor(Math.random() * (CHAR_COUNT - 1)) + 1;
-    if (currentId > CHAR_COUNT) currentId = ((currentId - 1) % CHAR_COUNT) + 1;
-    setCharFace("a");
-    setSceneClass("fire");
-    document.getElementById("waterBtn").disabled = false;
-    startSiren();
-    updateHUD();
-  }
-
-  function extinguish() {
-    if (phase === "extinguishing") return;
-    initAudio();
-    stopSiren();
-    phase = "extinguishing";
-    document.getElementById("waterBtn").disabled = true;
-
-    tone(523, 0.14, "triangle", 1.05);
-    tone(659, 0.14, "triangle", 1.22);
-    tone(784, 0.16, "triangle", 1.39);
-    tone(1046, 0.35, "triangle", 1.58);
-
-    setSceneClass("extinguishing");
-    updateHUD();
-
-    seqTimer = setTimeout(function() {
-      phase = "cleared";
-      setCharFace("b");
-      setSceneClass("cleared");
-      state.todayCount += 1;
-      state.totalCount += 1;
-      remainingSec = state.intervalMin * 60;
-      saveState();
-      document.getElementById("waterBtn").disabled = false;
-      updateHUD();
-    }, 2750);
-  }
-
-  document.getElementById("startBtn").addEventListener("click", function() {
-    initAudio();
-    document.getElementById("startOverlay").style.display = "none";
-    enterFire();
-  });
-
-  document.getElementById("waterBtn").addEventListener("click", extinguish);
-  document.getElementById("testFireBtn").addEventListener("click", function() {
-    initAudio();
-    enterFire();
-  });
-
-  document.getElementById("intervalBtn").addEventListener("click", function() {
-    var i = INTERVAL_OPTIONS.indexOf(state.intervalMin);
-    state.intervalMin = INTERVAL_OPTIONS[(i + 1) % INTERVAL_OPTIONS.length];
-    remainingSec = state.intervalMin * 60;
-    saveState();
-    updateHUD();
-  });
-
-  loadState();
-  setCharFace("a");
-  updateHUD();
-  stopSiren();
-
-  setInterval(function() {
-    if (document.getElementById("startOverlay").style.display === "none" && phase === "cleared") {
-      remainingSec -= 1;
-      if (remainingSec <= 0) {
-        enterFire();
-      } else {
-        updateHUD();
-      }
-    }
-  }, 1000);
-})();
-</script>
-</body>
-</html>
